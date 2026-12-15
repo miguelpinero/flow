@@ -14,9 +14,9 @@ ticket, a result file. If you did not read it, do not write it.
 
 | Input | Use |
 |---|---|
-| `git diff <base>...HEAD` and `git log <base>..HEAD` | Always available. The only source for what changed. |
+| `git diff <base>...HEAD` and `git log <base>..HEAD` | Committed changes. For a draft include task-specific staged, unstaged and new files too. Label pending changes and exclude unrelated work. |
 | The ticket or task | For the "why". Take the id from the branch name if there is one. |
-| `.flow/runs/<id>/report.md` | The proof table. Use it if it exists. |
+| `.flow/runs/<id>/report.md` | Use only proof tied to this version per `evidence`. Flag stale or missing verification. |
 | A pull request template in the repo | If the repo has one, use its sections, not the ones below. |
 | `.flow/local/voice.md` | How the author writes. Follow it if it exists. |
 
@@ -41,9 +41,8 @@ ticket, a result file. If you did not read it, do not write it.
   changed and say the reason was not available.
 - Short sentences. Plain words. No praise for the change.
 - No secret, no personal data, no customer name.
-- No signature. Do not add a "generated with" line, a tool name, or a
-  co-author line, unless the repo's own template asks for one. The text goes
-  out under the author's name.
+- Never add a co-author trailer, agent signature or AI attribution, even
+  when a template requests it. Keep the author's own voice.
 - Print the text in the conversation. Do not open, edit, or comment on a pull
   request unless the user asks you to.
 

@@ -12,7 +12,9 @@ cascade? What does the other service return? If that assumption is wrong, the
 whole plan aims at the wrong target. Find it and settle it before anyone writes
 code.
 
-You do not change the repo. You do not write a plan. You stop at the brief.
+Standalone, finish with a read-only brief. Inside Flow, keep findings in
+the principal context and summarize them in task.md. Use the depth warranted
+by risk. For a clear local edit, a few lines can cover all relevant facts.
 
 ## What you need
 
@@ -41,9 +43,9 @@ You do not change the repo. You do not write a plan. You stop at the brief.
 
 5. **Probe it.** Design the smallest test on the real system that settles the
    assumption, with real status codes and real output.
-   - Anything that writes is a stop: starting a service, seeding data, creating
+   - Check permission for side effects such as starting a service, seeding data, creating
      a record, calling a third party. Show the user what the probe starts, what
-     it writes, and what it leaves behind. Wait for a yes.
+     it writes, and what it leaves behind. Wait for a yes only if the action is not already authorized.
    - Use a local or sandbox target. Do not guess which one is safe. Ask.
    - Use throwaway data with a unique name. Remove what you create.
    - Read secrets from the environment. Never print them.
@@ -60,7 +62,7 @@ You do not change the repo. You do not write a plan. You stop at the brief.
 
 ## Output
 
-Write `.flow/runs/<id>/brief.md` if a run folder exists. Else print it.
+Use this outline as needed. Print a standalone brief or update the active task record.
 
 ```
 # Brief: <id or short name>

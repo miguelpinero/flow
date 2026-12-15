@@ -55,6 +55,21 @@ None of these is proof that the behavior works:
 When you are not sure a check counts, it does not count. Say what you ran and
 let the reader decide.
 
+## Which version was checked?
+
+For a Flow run record HEAD and a digest of sorted task input paths, modes
+and file contents (including new files, staged and unstaged work, deletions,
+test fixtures and relevant configuration). Exclude generated reports and
+secrets. Note the target environment and check that the running build matches.
+A clean status or unchanged HEAD alone cannot establish freshness.
+
+After a repair or changed inputs, archive prior results as history. Rerun
+every applicable check against the final version, including previous passes.
+Never combine results across versions. Mark omitted reruns `not-run` and
+blocked reruns `could-not-run`. Verify freshness again before reporting.
+If scope, environment or provenance is uncertain, collect fresh proof.
+Use this rule on resume and when quoting another report.
+
 ## Failures that were there before
 
 A check that already failed before the change is still `failed`. Do not hide it

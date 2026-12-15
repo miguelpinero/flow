@@ -63,7 +63,11 @@ If you cannot find a fact, write `unknown` and ask. Do not guess a command.
 | Pull request text | `ask` / `always` / `never` | `ask` |
 | May flow start and stop the dev server? | `no` / `yes, on a free port` | `no` |
 | Guidance level | `short` (contracts only) / `full` (step-by-step guides) | `short` |
+| Autonomy | `adaptive` (pause for risk) / `guided` (approve plan first) / `autonomous` (within existing authority) | `adaptive` |
 | Run size | `light` / `standard` / `full` | `standard` |
+
+Commit preference never authorizes a push. Keep the configured human author.
+Never add co-author trailers or agent attribution, including in automatic mode.
 
 ## What must never go in these files
 
@@ -95,6 +99,7 @@ Personal settings, such as your writing voice or a private login recipe, go in
 - Pull request text: ask
 - Start the dev server: no
 - Guidance: short
+- Autonomy: adaptive
 - Run size: standard
 ```
 
@@ -121,4 +126,4 @@ The checks that prove a change here, cheapest first:
 ## Later runs
 
 Run `onboard` again when the repo changes its tools. Update the facts, show the
-change as a diff, and keep the preferences as they are.
+change as a diff, and keep the preferences as they are. Treat missing autonomy in an existing profile as guided. Show any proposed mode change for explicit approval.

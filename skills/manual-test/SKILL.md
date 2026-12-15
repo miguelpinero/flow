@@ -24,7 +24,7 @@ no tool is available, say so. Do not install one.
 
 | Input | Use |
 |---|---|
-| Something to test | `.flow/runs/<id>/plan.md` acceptance points. Else the diff shows which screens and endpoints changed. Else ask one question: "What do you want to test?" |
+| Something to test | `.flow/runs/<id>/task.md` (legacy `plan.md`) acceptance points. Else the diff shows which screens and endpoints changed. Else ask one question: "What do you want to test?" |
 | How to start the app and log in | `.flow/proof.md`. Else ask, or suggest `onboard`. |
 
 ## Steps
@@ -61,7 +61,7 @@ no tool is available, say so. Do not install one.
 
 ## Output
 
-Write `.flow/runs/<id>/checks/manual-test.md` if a run folder exists, and print
+Write `.flow/runs/<id>/evidence/manual-test.md` if a run folder exists, and print
 it.
 
 ```

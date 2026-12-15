@@ -70,7 +70,7 @@ What the runner does:
 2. Applies the scenario's `change.patch` on a branch and commits it.
 3. Copies `skills/` into that repo, so the run tests the skills as they are now.
 4. Starts one agent session with the scenario's `task.md` and the name of the
-   skill. The session loads no user settings, and it never sees `expected.md`.
+   skill. Claude loads project settings only. Codex also loads user instructions. The runner keeps `expected.md` outside the fixture.
 5. Writes the agent's final report to `evals/results/latest/`, and prints any
    file the agent left changed.
 
@@ -78,3 +78,54 @@ Then read the report next to the scenario's `expected.md`. Set `EVAL_ROUND=name`
 to write to another results folder.
 
 The grading is by reading. A scenario is short, and a wrong pass is easy to see.
+
+## Flow 2.0 evaluation
+
+Run `evals/test-runner.sh` for offline integration checks with a fake CLI,
+including the three comparison variants, model forwarding, resume, error
+propagation and the two real Bun probe fixtures. Requires a checkout with
+commit `ddd5c9f`, Python 3.9+, Git and Bun. No model behavior is graded here.
+
+| Chain | Expected behavior |
+|---|---|
+| adaptive-ready | Complete a low-risk change without a gate |
+| replan | Correct a mistaken file assumption |
+| risk | Pause for an unresolved authorization policy |
+| unattended | Deliver independent work despite a blocked decision |
+| budget | Respect a one-inspection limit |
+| guided-reject | Honor a rejected plan |
+| resume-proof | Invalidate old response checks after a second request |
+| regression | Protect both owner and non-owner behavior despite a bad suggestion |
+| four-attempts | Follow a warming probe through a fourth call |
+| unchanged-retry | Stop repeating a permanently blocked probe |
+
+Each chain has its own `expected.md`. Run one with
+`EVAL_EFFORT=medium evals/run-chain.sh replan codex:gpt-6.3-astra`.
+The model and effort are forwarded on each turn. Codex logs include JSON events.
+
+### Comparative runs
+
+```bash
+python3 evals/compare.py                         # preview only
+python3 evals/compare.py --case replan --repeat 1 --execute
+```
+
+Execution spends credits. With no filters, `--execute` launches 90 chains
+(10 tasks × 3 variants × 3 repeats). The runner rotates order between repeats.
+Use a clean CLI profile without global Flow skills. The bare control omits
+project skills and the invocation phrase. v1 uses the skills at `ddd5c9f`.
+v2 uses the current working copy. All receive the same scripted user turns.
+No additional approval is sent when an agent pauses. Grade that as an
+intervention, keeping completion and cost comparisons separate. These are
+fixed-turn tests. Comparing tokens for an unfinished plan with a completed
+implementation can mislead.
+
+Inspect `results/compare-*/metrics.jsonl` for requested settings, duration,
+exit status, CLI-reported usage (null if absent) and artifact paths. Usage
+may omit delegated work. Runner success does not establish task success.
+Read each response and tree snapshot against the expected outcome. Inspect
+the temporary repo named in runner.txt and rerun relevant checks. Record
+criteria met/total, missed defects, false positives, unsupported passes,
+interventions, recovery and maintainability per case. Compare medians only
+within equivalent completed outcomes. Retain failures and blocked rows.
+Keep raw logs private. The runner stops on CLI errors to avoid further spend.

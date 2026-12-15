@@ -6,7 +6,7 @@
 
 **Your coding agent can write the code. Flow makes it show the proof.**
 
-Flow is a collection of **12 portable agent skills for Claude Code and Codex** that turns a task into a reviewable change: explore the problem, agree on a plan, build, verify what actually ran, and report what couldn't be checked.
+Flow is a collection of **12 portable agent skills for Claude Code and Codex** that turns a task into a reviewable change: explore the problem, choose an approach, build, verify what actually ran, and report what couldn't be checked.
 
 No new coding agent. No Flow server to host. Just Markdown skills you can inspect, adapt, and use in the tools you already work with.
 
@@ -99,50 +99,51 @@ For Codex, replace `.claude/skills` with `.agents/skills`. For the complete `/fl
 
 > **First use:** `/onboard` or `$onboard` is recommended, not mandatory. It inspects the repository, shows you its proposed configuration, and asks for approval before writing `.flow/profile.md` and `.flow/proof.md`. Without onboarding, the other skills can still run, but must rediscover commands and conventions.
 
-## What happens when you run Flow
+## Flow 2.0
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/run-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="assets/run-light.svg">
-    <img alt="One Flow run: onboard, explore, plan, your approval, build, prove, report, optional pull request text, your commit. A rejected plan returns to plan. A failed check returns to build, three times at most." src="assets/run-light.svg" width="100%">
-  </picture>
-</p>
+One agent keeps the context from exploration through implementation and proof.
+It can revise a technical approach when a test disproves an assumption.
+Independent reviewers and parallel investigations are optional.
 
-| Stage | What happens |
+```text
+Request → Scope and checks → Implement → Verify → Evidence report
+              ↑                 ↑          │
+        Approval if needed      └─ Repair ─┘
+```
+
+| Mode | Decision policy |
 |---|---|
-| Explore | Understand the change and test the risky assumption |
-| Plan | Small steps, acceptance points, and a proof plan |
-| **Gate A** | You approve the plan before any source change |
-| Build | Implement the approved change, tests first |
-| Prove | Check the tests, real requests, and the diff. A failed check goes back to Build, three attempts at most |
-| Report | Evidence, failures, blocked checks, and open work |
-| **Gate B** | You review the result and decide whether to commit |
-
-Flow stops at both human gates. **By default, it doesn't commit or push.** You retain control of the branch and the final decision.
-
-After approving the plan, you can ask for an uninterrupted build-and-verification run:
+| `adaptive` | Default for new projects. Proceed on clear reversible tasks. Ask about unresolved risk or product decisions. |
+| `guided` | Show the plan and wait before implementation. |
+| `autonomous` | Use granted authority and report blocked decisions while finishing independent work. |
 
 ```text
-/flow add an archive endpoint for notes autopilot
+/flow fix the empty search state adaptive
+/flow migrate archive storage guided
+$flow add a readiness endpoint autonomous
 ```
 
-In Codex, use `$flow` instead of `/flow`. `autopilot` **does not skip Gate A**; it simply continues from an approved plan to the evidence report.
+Set `- Autonomy: adaptive` in `.flow/profile.md` to opt an existing project in.
+Old profiles without that setting retain guided approval. Legacy `autopilot`
+keeps its plan gate, then continues unattended. Run size controls depth
+independently of permission. No mode grants authority to change scope.
 
-Flow writes short, readable artifacts under `.flow/runs/<task>/` so you can inspect the decisions and outcomes, not just the agent's final message:
+Flow tracks progress while new evidence justifies more attempts. Repairs
+invalidate earlier passes. Each applicable check must run against the final
+change, with blocked and omitted checks listed separately.
 
 ```text
-.flow/
-├── profile.md             # Repository facts and preferences
-├── proof.md               # How this repo is verified
-└── runs/<task>/
-    ├── brief.md           # What the change really requires
-    ├── plan.md            # What you approved
-    ├── checks/            # Results from verification skills
-    └── report.md          # Acceptance points mapped to evidence
+.flow/runs/<task>/
+├── task.md       # Scope, approval, decisions and acceptance criteria
+├── evidence/     # Baseline, version information and observations
+└── report.md     # Current proof and remaining gaps
 ```
 
-Your personal settings and run artifacts are intended to remain uncommitted; `onboard` sets up the relevant ignore rules.
+Legacy run files remain useful as history. Flow checks the actual workspace
+before resuming. Keep run artifacts local. PR drafts are optional.
+By default you commit. The `ask` and `auto` preferences govern commits only.
+Pushing requires explicit permission for the PR branch. Flow never adds
+co-author trailers, agent signatures or AI attribution.
 
 ## Choose the right skill
 
@@ -150,7 +151,7 @@ You don't need to run the full chain for every change. Start with the question y
 
 | You want to... | Use | What it does |
 |---|---|---|
-| Take a task from idea to evidence-backed change | [`flow`](skills/flow/SKILL.md) | Orchestrates the workflow with two human approval gates |
+| Take a task from idea to evidence-backed change | [`flow`](skills/flow/SKILL.md) | Coordinates scope, implementation, verification and decisions |
 | Teach the agent how your repository works | [`onboard`](skills/onboard/SKILL.md) | Records commands, environment setup, and preferences |
 | Understand a risky change before building | [`explore`](skills/explore/SKILL.md) | Maps impact and probes the assumption that could invalidate the plan |
 | Check whether new tests really protect behavior | [`can-it-fail`](skills/can-it-fail/SKILL.md) | Temporarily breaks the implementation, confirms tests go red, then restores it |
@@ -185,7 +186,7 @@ A few examples:
 - **Blocked login:** the identity service isn't available. The expected outcome is to report the real checks as blocked, not construct a fake service and call it verified.
 - **Clean archive:** a correct change should be recognized as correct, not produce invented defects.
 
-The first round matched the expected outcome in **6 of 10** runs. This is the part I did not expect: the agents found the planted bug, quietly fixed it, ran the checks again, and reported "6 passed, 0 failed". They were trying to help, and they erased the one fact that mattered, that the branch was broken. Another run could not reach the login service, built a fake one, and counted 17 passes against it. Those failures are why the checking skills never edit code and why a stand-in never counts as proof.
+These historical results predate Flow 2.0. The first round matched the expected outcome in **6 of 10** runs. This is the part I did not expect: the agents found the planted bug, quietly fixed it, ran the checks again, and reported "6 passed, 0 failed". They were trying to help, and they erased the one fact that mattered, that the branch was broken. Another run could not reach the login service, built a fake one, and counted 17 passes against it. Those failures are why the checking skills never edit code and why a stand-in never counts as proof.
 
 The next round matched **14 of 14** evaluated cases and chains. The Codex runs matched **9 of 9**. These are **small, manually graded, mostly repeated scenarios on a five-file demo**, not an independent benchmark or a reliability guarantee. The results—including the failures—are in [`evals/results`](evals/results).
 
@@ -205,7 +206,7 @@ Coding agents can produce code quickly. The harder problem is knowing **what act
 
 Flow encodes a few habits experienced engineers already use:
 
-- **Agree on the plan before implementation.** A correct implementation of the wrong assumption is still wrong.
+- **Resolve consequential decisions before implementation.** A correct implementation of the wrong assumption is still wrong.
 - **Test the tests.** A test that cannot catch the defect it claims to cover isn't meaningful protection.
 - **Exercise the real path.** Verify changed backend behavior through actual requests, identities, response bodies, and persisted effects when an appropriate local environment is available.
 - **Keep findings visible.** A checker reports the branch as found; fixing it is a separate, reviewable step.
@@ -215,9 +216,9 @@ This isn't a replacement for code review or engineering judgment. **It makes an 
 
 ## Boundaries and trade-offs
 
-- **Full runs consume tokens.** The pipeline creates multiple agent contexts. In the small demo, a full chain used about four million tokens (most cached); a standalone check used roughly twenty thousand. Actual cost depends heavily on your repo, model, and environment.
+- **Full runs consume tokens.** Independent review and repeated checks consume extra context. In the v1 demo, a full chain used about four million tokens (most cached); a standalone check used roughly twenty thousand. Actual cost depends heavily on your repo, model, and environment.
 - **`prove-it` targets HTTP backends.** Frontend or other workloads need additional proof strategies. The `design-check` and `manual-test` skills are still experimental.
-- **`can-it-fail` temporarily edits local implementation code.** It saves the starting diff, deliberately introduces one small break at a time, and verifies the working tree is restored. It does **not** silently fix tests or leave intentional mutations behind.
+- **`can-it-fail` needs an isolated copy.** It mutates a disposable copy and verifies the starting files remain intact. It does **not** silently fix tests or leave intentional mutations behind.
 - **It needs real test access.** If authentication, a local server, test data, or a design file is missing, the honest result is `could-not-run`, not success.
 - **Agent permissions still matter.** The skills are instructions, not a security sandbox. Review the filesystem, shell, and service permissions you grant your coding agent.
 - **Four skills are not yet evaluated.** Treat them as experimental until they have concrete scenarios and results.
