@@ -31,7 +31,7 @@ These are not a pass:
   under "Also seen", and mark the case `could-not-run`.
 
 If you cannot log in, or the server is not reachable, the result is
-`could-not-run`. Say what blocked you and stop. Do not build a green report from
+`could-not-run`. Explain the blocker. Continue independent probes. Do not build a green report from
 smaller signals. A false pass is worse than no result, because it ships a bug
 with an approval on it.
 
@@ -51,7 +51,7 @@ fixed it" hides the one thing the reader needed to know.
 |---|---|
 | The diff | `git diff <base>...HEAD`, plus uncommitted changes. Always available. |
 | How to reach the server and log in | `.flow/proof.md` if it exists. Else find it in the repo: config, scripts, README, existing tests. |
-| What the change is for | `.flow/runs/<id>/plan.md` or the user. Optional. |
+| What the change is for | `.flow/runs/<id>/task.md` (legacy `plan.md`) or the user. Optional. |
 
 Without a stated purpose, prove that the changed paths have no errors, and say
 that you did not check the purpose.
@@ -137,6 +137,5 @@ that you did not check the purpose.
 <boot, lint, or other signals, kept apart from the results>
 ```
 
-If the tool has subagents, do the reading and the requests there and keep only
-the tables in the main thread. If it does not, do the work in the main thread
-and keep the output short.
+Keep related requests together so identities and state stay consistent.
+Delegate only independent probes with permission and isolated resources.

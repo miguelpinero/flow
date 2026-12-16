@@ -1,7 +1,7 @@
 ---
 name: parallel
 description: Run several flow tasks at the same time, each in its own worktree and branch, and bring back one combined status. Use when the user gives two or more tickets or tasks and asks to run them in parallel or at the same time. Needs the flow skill and a tool that can run sessions or agents in parallel.
-argument-hint: "TICKET-1 TICKET-2 TICKET-3 [autopilot]"
+argument-hint: "TICKET-1 TICKET-2 TICKET-3 [guided|adaptive|autonomous]"
 ---
 
 # Parallel
@@ -26,8 +26,9 @@ the tasks in one working tree.
   `.flow/proof.md` for how. If the runs must share one server or one database,
   the proof steps cannot run in parallel: say so before you start.
 
-Three tasks at a time is the default limit. More than that is hard for one
-person to review.
+Size the batch to available workers, resources and review capacity. Respect
+the user's budget. Confirm permission for branch and worktree creation if
+missing. Never treat approval for one task as approval for another.
 
 ## Steps
 
@@ -35,22 +36,24 @@ person to review.
    worktree in a sibling folder, one set of ports. Print the table:
    `task | branch | folder | ports`.
 
-2. **Explore and plan every task first.** Start `flow` in each lane and let it
-   stop at Gate A.
+2. **Start independent runs.** Give each lane its own Flow principal,
+   acceptance criteria, permissions and budget. Inherit the requested mode
+   or profile. Avoid nested delegation unless it has independent value.
 
-3. **One gate round.** Show all the plans together, each in full. The user
-   approves, changes, or drops each one. A plan that is not approved does not
-   build. Approval of one plan is not approval of another.
+3. **Collect decisions.** Batch guided plans for explicit approval. Adaptive
+   lanes surface only unresolved risks. Autonomous lanes leave unauthorized
+   work undone. Continue unaffected lanes while decisions are pending.
 
-4. **Build and prove.** Continue each approved run. With `autopilot`, each run
-   goes to its report without questions.
+4. **Verify isolation.** Serialize checks against shared mutable resources.
+   Recheck each lane's version after repairs and on resume. Surface integration
+   risks separately. Individual passes cannot prove a combined branch works.
 
 5. **Report.** One table for all tasks, then a link to each run's report.
 
 ## Rules
 
 - Every rule of `flow` applies in every lane, including the commit preference.
-- Never merge one lane into another. Never rebase or push a lane. The user
+- Never merge one lane into another. Never rebase. Only the coordinator may push explicitly authorized PR branches under Flow’s attribution rules. The user
   decides the order in which the work lands.
 - Never share a run folder. Each lane has its own `.flow/runs/<id>/`.
 - A lane that fails does not stop the others. Report it as it is.

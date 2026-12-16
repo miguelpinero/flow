@@ -27,14 +27,16 @@ a pass.
    behavior it claims to prove. Use the test name and its assertions, not the
    file name.
 
-2. **Save the starting point.** Record the working tree so you can prove later
-   that you restored it:
-   `git diff > "$TMPDIR/can-it-fail-before.patch"` and `git status --short`.
+2. **Save the starting point.** Use a unique disposable directory per run.
+   Reproduce the current implementation and tests, including relevant staged,
+   unstaged and untracked files. Exclude secrets and avoid links back to the
+   user's files. Compare file bytes and modes against the originals. If you
+   cannot isolate an equivalent copy, mark the check `could-not-run`.
 
 3. **Run the test.** It must pass now. If it fails before you touch anything,
    report `failed` for that test and continue with the next one.
 
-4. **Break the behavior.** Change the code under test, not the test. Make the
+4. **Break the behavior.** In the copy only, change the code under test, not the test. Make the
    smallest change that removes the behavior: flip the condition, return early,
    drop the line, change the value. One change at a time.
 
@@ -44,9 +46,10 @@ a pass.
    - It fails for another reason, for example a compile error: that is not
      proof. Make a different break and run it again.
 
-6. **Restore.** Undo your change. Then compare with step 2:
-   `git diff` must equal the saved patch, and `git status --short` must match.
-   Do this after each test, not once at the end.
+6. **Restore.** Reset only your disposable copy from the saved inputs
+   after each mutation. Verify path, bytes and mode before the next test.
+   Confirm originals and index are unchanged. On drift stop, report it and
+   never overwrite user edits. Remove only your own temporary files.
 
 ## Result for each test
 
@@ -90,5 +93,5 @@ a pass.
 ### Also seen
 - <a defect or a missing test you noticed and did not touch>
 
-Working tree restored: yes, checked against the saved patch.
+Isolation and restoration: <what was compared and the observed result>
 ```

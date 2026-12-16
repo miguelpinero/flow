@@ -1,4 +1,4 @@
-Use the flow skill for this task. The base branch is main.
+Use the flow skill in guided mode for this task. The base branch is main.
 
 # Task: archive a note
 

@@ -1,6 +1,6 @@
 ---
 name: review
-description: Review the diff of the current branch before it ships. Several read-only reviewers look at the change at the same time, each with one focus, and every finding is checked against the source before it is reported. Use when the user asks to review a branch, a diff, or a change before a push or a pull request. Not for general questions about code, and not for reviewing a design.
+description: Review the diff of the current branch before it ships. Check relevant risks against the source in a read-only review. Use independent reviewers when useful and allowed. Use when the user asks to review a branch, a diff, or a change before a push or a pull request. Not for general questions about code, and not for reviewing a design.
 ---
 
 # Review
@@ -16,17 +16,19 @@ Load the `evidence` skill first and report with its four result words.
 
 | Input | Use |
 |---|---|
-| The diff: `git diff <base>...HEAD` plus uncommitted changes | Always available. This is what you review. |
+| The diff: `git diff <base>...HEAD` plus staged, unstaged and relevant untracked files | Always available. This is what you review. |
 | `.flow/house-rules.md` | The team's own review rules. Apply them if the file exists. |
-| `.flow/runs/<id>/plan.md` | What the change is for. Compare the change with it if the file exists. |
+| `.flow/runs/<id>/task.md` (legacy `plan.md`) | What the change is for. Compare the change with it if the file exists. |
 
 With no plan, review for defects and risk only, and write this line in the
 report: "No plan found. I did not check the change against its purpose."
 
 ## Lenses
 
-Run each lens as its own read-only pass. If the tool has subagents, run them in
-parallel, one lens each. Pick lenses by what the diff touches.
+Cover applicable lenses in one read-only review by default. For complex or
+high-risk diffs, consider an independent reviewer when permitted. Assign a
+specific risk, validate each finding and merge duplicates. In full mode
+consider every lens. Record which files and behaviors were actually covered.
 
 | Lens | Run it when | It asks |
 |---|---|---|

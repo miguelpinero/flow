@@ -1,2 +1,4 @@
 evals/results/**/*.json
 evals/results/**/*.log
+
+evals/results/compare-*/

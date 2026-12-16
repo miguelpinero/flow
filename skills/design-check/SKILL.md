@@ -63,6 +63,10 @@ tool, the result is `could-not-run`.
 
 ## Result
 
+A pass requires at least one specified measurement and complete coverage of
+the requested elements, states and viewports. Mark inaccessible measurements
+`could-not-run` and deliberate omissions `not-run`. Recheck after UI edits.
+
 `passed`: every `specified` value is within the limits.
 `failed`: at least one `specified` value is outside the limits.
 
