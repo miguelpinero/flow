@@ -1,5 +1,5 @@
 <p align="center">
-  <img alt="Flow: make your coding agent show its work. Evidence-first agent skills for Claude Code and Codex." src="assets/banner.jpg" width="100%">
+  <img alt="Flow — No pass without proof." src="assets/banner-v2.jpg" width="100%">
 </p>
 
 # Flow
