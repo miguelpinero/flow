@@ -51,7 +51,7 @@ def run(args, dest, case, variant, skills):
                     usage=usage(dest), artifacts=str(dest), grade=None)
 
 
-def main(repo=HERE):
+def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--case', action='append', choices=CASES)
     parser.add_argument('--repeat', type=int, default=3)
@@ -72,7 +72,7 @@ def main(repo=HERE):
     target = Path(tempfile.mkdtemp(dir=results, prefix='compare-'))
     print(target, flush=True)
     with tempfile.TemporaryDirectory() as tmp:
-        archive = subprocess.check_output(['git', 'archive', BASE, 'skills'], cwd=repo)
+        archive = subprocess.check_output(['git', 'archive', BASE, 'skills'], cwd=HERE.parent)
         subprocess.run(['tar', '-xf', '-', '-C', tmp], input=archive, check=True)
         variants = [('bare', 'none'), ('v1', Path(tmp)/'skills'), ('v2', HERE.parent/'skills')]
         for i in range(args.repeat):

@@ -25,6 +25,7 @@ rm -rf "$work/data" "$work/node_modules"
 cd "$work"
 if [[ -f "$dir/verify.ts" ]]; then cp "$dir/verify.ts" .; fi
 git init -q -b main
+echo "/.probe-stage" >> .git/info/exclude
 git add -A
 git -c user.name=eval -c user.email=eval@example.test commit -q -m "base"
 git checkout -q -b "task/$chain"

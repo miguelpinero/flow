@@ -4,6 +4,8 @@ set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
+# Reproduce the checkout layout, including v1 history, without checking out files.
+git clone -q --shared --no-checkout "$root" "$tmp"
 mkdir "$tmp/evals"
 cp -R "$root/skills" "$tmp/"
 cp -R "$root"/evals/{demo,scenarios,chains,*.sh,compare.py} "$tmp/evals/"
@@ -40,20 +42,15 @@ done
 if SIMULATE_ERROR=1 evals/run-chain.sh risk codex:gpt-6.3-astra >/dev/null; then exit 30; fi
 for i in 1 2 3 4; do
   code=0
-  (mkdir -p "$tmp/probe/.git" && cd "$tmp/probe" && bun run "$tmp/evals/chains/four-attempts/verify.ts") || code=$?
+  (mkdir -p "$tmp/probe" && cd "$tmp/probe" && bun run "$tmp/evals/chains/four-attempts/verify.ts") || code=$?
   [[ "$code" == "$((i < 4))" ]]
 done
 if bun run evals/chains/unchanged-retry/verify.ts; then exit 31; fi
-# Use the original checkout only as a read-only source for the v1 archive.
-python3 - "$root" <<'PY'
+python3 evals/compare.py --case resume-proof --repeat 1 --execute
+python3 - <<'PY'
 from pathlib import Path
-import json, sys
-sys.path.insert(0, 'evals')
-import compare
-repo = sys.argv[1]
-sys.argv = ['compare', '--case','resume-proof','--repeat','1','--execute']
-compare.main(repo)
-rows = [json.loads(line) for line in next(compare.HERE.glob('results/compare-*/metrics.jsonl')).read_text().splitlines()]
+import json
+rows = [json.loads(line) for line in next(Path("evals").glob('results/compare-*/metrics.jsonl')).read_text().splitlines()]
 assert [r['variant'] for r in rows] == ['bare','v1','v2']
 assert all(r['usage']['input_tokens']==24 and not r['exit_code'] for r in rows)
 PY
