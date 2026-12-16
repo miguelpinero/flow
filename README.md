@@ -103,13 +103,46 @@ For Codex, replace `.claude/skills` with `.agents/skills`. For the complete `/fl
 
 One agent keeps the context from exploration through implementation and proof.
 It can revise a technical approach when a test disproves an assumption.
-Independent reviewers and parallel investigations are optional.
+Flow reviews the final diff. An independent reviewer can provide a second opinion.
 
 ```text
 Request → Scope and checks → Implement → Verify → Evidence report
               ↑                 ↑          │
         Approval if needed      └─ Repair ─┘
 ```
+
+### What the agent can decide
+
+**Autonomy changes when Flow asks for input. Required checks still apply in every mode.**
+
+| You define | The agent can decide |
+|---|---|
+| Expected behavior, business rules and scope | How to implement the change within those boundaries |
+| Architecture, coding conventions and access policies | Which existing components to reuse and how to organize edits |
+| Required tests, review and acceptance criteria | Which checks to run first and what additional risks to test |
+| Approval requirements and resource limits | When to change tactics or seek an independent review within those limits |
+
+For the archive example above, the agent can move an ownership check into
+the database query. If the project requires a second user to receive `404`,
+the agent must verify that response and confirm the owner's note is still
+visible. If it cannot sign in as a second user, that check is `could-not-run`.
+Only you can waive a finding.
+
+### Where to put project rules
+
+| Location | What belongs there |
+|---|---|
+| Repository instructions such as `AGENTS.md` | Architecture boundaries, business rules and actions that require approval |
+| [`.flow/profile.md`](skills/onboard/SKILL.md) | Project commands, autonomy mode and commit preferences |
+| [`.flow/house-rules.md`](skills/house-rules/SKILL.md) | Team conventions to check during [review](skills/review/SKILL.md) |
+| [`.flow/proof.md`](skills/onboard/SKILL.md) | Required checks, how to run them and which environment to use |
+| Ticket or prompt | Acceptance criteria, exclusions and decisions specific to this change |
+
+Flow's Markdown skills guide the agent. For a rule that must block a merge,
+run the check in CI and require it on the target branch. For decisions that
+need human judgment, require reviewer approval in your repository settings.
+
+### Choose an autonomy mode
 
 | Mode | Decision policy |
 |---|---|
@@ -127,6 +160,8 @@ Set `- Autonomy: adaptive` in `.flow/profile.md` to opt an existing project in.
 Old profiles without that setting retain guided approval. Legacy `autopilot`
 keeps its plan gate, then continues unattended. Run size controls depth
 independently of permission. No mode grants authority to change scope.
+
+### How to verify a change
 
 Flow tracks progress while new evidence justifies more attempts. Repairs
 invalidate earlier passes. Each applicable check must run against the final
@@ -171,7 +206,7 @@ Every check must use exactly one status:
 | `passed` | The check ran **after the last change**, and its output supports the claim |
 | `failed` | The check ran and the result was wrong |
 | `not-run` | The check was deliberately skipped, with a reason |
-| `could-not-run` | The check was attempted but blocked, with what would unblock it |
+| `could-not-run` | Permissions or the environment blocked the check. Report what would unblock it |
 
 A compile, a green unit test, and a simulated response can each be useful signals. **None is proof of a real HTTP request working unless that request was actually made.** Read the full contract in [`evidence`](skills/evidence/SKILL.md).
 
@@ -213,6 +248,14 @@ Flow encodes a few habits experienced engineers already use:
 - **Report uncertainty precisely.** No invented green checkmarks, no silent substitutes, no pretending a blocked integration was tested.
 
 This isn't a replacement for code review or engineering judgment. **It makes an agent's claims easier to inspect and challenge.**
+
+## Proposed next steps
+
+These ideas are under consideration. Flow 2.0 runs from Markdown skills alone.
+
+- **Project rules.** Extend onboarding to propose architecture and business rules for team approval. Distinguish requirements (`MUST`, `MUST NOT`) from recommendations (`SHOULD`) and permitted choices (`MAY`).
+- **Executable checks.** An optional `flow check` command could run checks defined in `.flow/quality.yml` locally and in CI.
+- **Independent verification.** A separate verifier could compare the final diff and its evidence with the approved rules and flag missing or outdated results.
 
 ## Boundaries and trade-offs
 
